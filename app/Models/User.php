@@ -14,6 +14,23 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
+    public const ALASAN_PERMINTAAN_SENDIRI = 'permintaan_sendiri';
+    public const ALASAN_PELANGGARAN = 'pelanggaran';
+    public const ALASAN_CUTI = 'cuti';
+    public const ALASAN_NONAKTIF_IURAN = 'nonaktif_iuran';
+    public const ALASAN_MENINGGAL_DUNIA = 'meninggal_dunia';
+
+    public static function listAlasanNonaktif()
+    {
+        return [
+            self::ALASAN_PERMINTAAN_SENDIRI => 'Permintaan Sendiri',
+            self::ALASAN_PELANGGARAN => 'Pelanggaran',
+            self::ALASAN_CUTI => 'Cuti',
+            self::ALASAN_NONAKTIF_IURAN => 'Nonaktif Iuran',
+            self::ALASAN_MENINGGAL_DUNIA => 'Meninggal Dunia',
+        ];
+    }
+
     /**
      * The attributes that are mass assignable.
      *
@@ -40,6 +57,10 @@ class User extends Authenticatable
         'lokasi_pekerjaan',
         'filepakta',
         'status_anggota',
+        'is_active',
+        'alasan_nonaktif',
+        'tgl_nonaktif',
+        'catatan_nonaktif',
         'pendidikan',
         'nonlinear',
         'kepegawaian',
@@ -70,7 +91,24 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'is_active' => 'boolean',
+        'tgl_nonaktif' => 'datetime',
     ];
+
+    protected $appends = [
+        'alasan_nonaktif_label',
+    ];
+
+    protected function alasanNonaktifLabel(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                if (!$this->alasan_nonaktif) return null;
+                $list = self::listAlasanNonaktif();
+                return $list[$this->alasan_nonaktif] ?? $this->alasan_nonaktif;
+            }
+        );
+    }
 
 
 

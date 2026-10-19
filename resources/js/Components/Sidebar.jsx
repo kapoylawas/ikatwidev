@@ -16,6 +16,12 @@ export default function Sidebar() {
         if (path === "/account/dashboard") {
             return url === "/account/dashboard" || url === "/account";
         }
+        if (path === "/account/users") {
+            return (url === "/account/users" || url.startsWith("/account/users/")) && !url.includes("status_keaktifan=inactive");
+        }
+        if (path.includes("status_keaktifan=inactive")) {
+            return url.includes("status_keaktifan=inactive");
+        }
         return url.startsWith(path);
     };
 
@@ -212,6 +218,45 @@ export default function Sidebar() {
                                             }}
                                         >
                                             {auth.pendingUsersCount}
+                                        </span>
+                                    )}
+                                </Link>
+                            )}
+
+                            {hasAnyPermission(["users.index"]) && (
+                                <Link href="/account/users?status_keaktifan=inactive" className={getLinkClass("/account/users?status_keaktifan=inactive")}>
+                                    <div className="item-icon-box">
+                                        <i className="fa fa-user-shield text-emerald-400"></i>
+                                    </div>
+                                    <span className="item-label">Re-Registrasi Anggota</span>
+                                    {auth?.inactiveUsersCount > 0 ? (
+                                        <span
+                                            className="badge rounded-pill"
+                                            style={{
+                                                backgroundColor: '#ef4444',
+                                                color: '#ffffff',
+                                                fontSize: '0.65rem',
+                                                fontWeight: 700,
+                                                padding: '0.15rem 0.45rem',
+                                                boxShadow: '0 1px 2px rgba(239, 68, 68, 0.4)'
+                                            }}
+                                            title={`${auth.inactiveUsersCount} anggota nonaktif dapat dire-registrasi`}
+                                        >
+                                            {auth.inactiveUsersCount}
+                                        </span>
+                                    ) : (
+                                        <span
+                                            className="badge rounded-pill"
+                                            style={{
+                                                backgroundColor: '#1e293b',
+                                                color: '#10b981',
+                                                fontSize: '0.65rem',
+                                                fontWeight: 700,
+                                                padding: '0.15rem 0.45rem',
+                                                border: '1px solid #059669'
+                                            }}
+                                        >
+                                            SOP
                                         </span>
                                     )}
                                 </Link>

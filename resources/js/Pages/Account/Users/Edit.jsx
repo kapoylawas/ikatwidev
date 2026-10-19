@@ -240,6 +240,124 @@ export default function UserEdit() {
                     </div>
                 )}
 
+                {/* Status Keaktifan Alert Banner */}
+                {user.is_active === false ? (
+                    <div
+                        className="p-3.5 rounded-4 mb-4 shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
+                        style={{
+                            backgroundColor: '#fff1f2',
+                            border: '1.5px solid #fecdd3',
+                            borderLeft: '5px solid #e11d48',
+                        }}
+                    >
+                        <div className="d-flex align-items-start gap-3">
+                            <div
+                                className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                                style={{
+                                    width: '42px',
+                                    height: '42px',
+                                    backgroundColor: '#fee2e2',
+                                    border: '1px solid #fca5a5',
+                                    color: '#dc2626',
+                                    fontSize: '1.2rem',
+                                }}
+                            >
+                                <i className="fa fa-ban"></i>
+                            </div>
+                            <div>
+                                <div className="d-flex align-items-center gap-2 flex-wrap">
+                                    <h6 className="mb-0 fw-bold" style={{ color: '#9f1239' }}>
+                                        Status Keanggotaan: NONAKTIF
+                                    </h6>
+                                    <span
+                                        className="badge rounded-pill text-white px-2.5 py-1"
+                                        style={{ backgroundColor: '#dc2626', fontSize: '0.72rem' }}
+                                    >
+                                        Alasan: {user.alasan_nonaktif_label || user.alasan_nonaktif || "Nonaktif"}
+                                    </span>
+                                </div>
+                                <div className="text-secondary small mt-1" style={{ fontSize: '0.8rem' }}>
+                                    {user.tgl_nonaktif && (
+                                        <span className="me-2">
+                                            <i className="fa fa-calendar-alt me-1"></i>
+                                            Dinonaktifkan sejak: <strong>{new Date(user.tgl_nonaktif).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+                                        </span>
+                                    )}
+                                    {user.catatan_nonaktif && (
+                                        <span className="d-block mt-0.5 fst-italic">
+                                            Catatan: "{user.catatan_nonaktif}"
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {user.alasan_nonaktif !== "meninggal_dunia" ? (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    Swal.fire({
+                                        title: "Aktifkan Kembali Anggota?",
+                                        text: `Keanggotaan ${user.name} akan diaktifkan kembali sesuai SOP Re-Registrasi Keanggotaan IKATWI.`,
+                                        icon: "question",
+                                        showCancelButton: true,
+                                        confirmButtonColor: "#059669",
+                                        cancelButtonColor: "#64748b",
+                                        confirmButtonText: "Ya, Aktifkan Kembali!",
+                                        cancelButtonText: "Batal",
+                                    }).then((res) => {
+                                        if (res.isConfirmed) {
+                                            Inertia.post(`/account/users/${user.id}/reactivate`, {}, {
+                                                preserveState: false,
+                                                onSuccess: () => {
+                                                    Swal.fire({
+                                                        title: "Berhasil!",
+                                                        text: "Keanggotaan berhasil diaktifkan kembali.",
+                                                        icon: "success",
+                                                        timer: 2000,
+                                                        showConfirmButton: false,
+                                                    });
+                                                }
+                                            });
+                                        }
+                                    });
+                                }}
+                                className="btn btn-sm btn-success fw-bold d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm flex-shrink-0"
+                                style={{ backgroundColor: '#059669', borderColor: '#059669' }}
+                            >
+                                <i className="fa fa-user-check"></i>
+                                <span>Aktifkan Kembali (Re-Registrasi)</span>
+                            </button>
+                        ) : (
+                            <span
+                                className="badge bg-secondary d-inline-flex align-items-center gap-1.5 px-3 py-2 rounded-pill flex-shrink-0"
+                                style={{ fontSize: '0.8rem' }}
+                            >
+                                <i className="fa fa-lock"></i>
+                                <span>Status Permanen (Meninggal Dunia)</span>
+                            </span>
+                        )}
+                    </div>
+                ) : (
+                    <div
+                        className="p-3 rounded-4 mb-4 shadow-sm d-flex justify-content-between align-items-center"
+                        style={{
+                            backgroundColor: '#f0fdf4',
+                            border: '1px solid #bbf7d0',
+                            borderLeft: '5px solid #10b981',
+                        }}
+                    >
+                        <div className="d-flex align-items-center gap-2.5">
+                            <i className="fa fa-check-circle text-success fs-5"></i>
+                            <div>
+                                <span className="fw-bold text-dark small">Status Keaktifan: </span>
+                                <span className="badge bg-success rounded-pill px-2.5 py-1">Anggota Aktif</span>
+                                <span className="text-muted small ms-2 d-none d-sm-inline">Tampil di direktori pencarian publik website</span>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 {/* Main Form Card */}
                 <div className="card edit-form-card rounded-4 shadow-sm overflow-hidden mb-4">
                     <div className="card-header form-card-header py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">

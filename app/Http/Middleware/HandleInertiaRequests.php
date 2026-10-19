@@ -49,6 +49,12 @@ class HandleInertiaRequests extends Middleware
                 'roles'             => $user ? $user->getRoleNames()->toArray() : [],
                 'permissions'       => $user ? $user->getPermissionArray() : [],
                 'pendingUsersCount' => $isUserAdmin ? \App\Models\User::where('confirm', 'false')->count() : 0,
+                'inactiveUsersCount' => $isUserAdmin ? \App\Models\User::where('confirm', 'true')->where('is_active', false)->where('alasan_nonaktif', '!=', 'meninggal_dunia')->count() : 0,
+            ],
+            // flash messages
+            'flash' => [
+                'success' => $request->session()->get('success'),
+                'error'   => $request->session()->get('error'),
             ],
             //carts
             'dataCarts' => $user ? [

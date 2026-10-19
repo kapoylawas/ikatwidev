@@ -36,6 +36,25 @@ class LoginController extends Controller
 
         //attempt to login
         if (auth()->attempt($credentials)) {
+            $user = auth()->user();
+
+            // Check if member is deactivated
+            if ($user->is_active === false || $user->is_active === 0) {
+                auth()->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                $alasan = $user->alasan_nonaktif_label ?? 'Nonaktif';
+                if ($user->alasan_nonaktif === 'meninggal_dunia') {
+                    return back()->withErrors([
+                        'no_anggota' => 'Akun keanggotaan ini telah dinonaktifkan secara permanen.',
+                    ]);
+                }
+
+                return back()->withErrors([
+                    'no_anggota' => "Akun Anda saat ini berstatus Nonaktif ({$alasan}). Silakan hubungi Sekretariat / Pengurus IKATWI untuk prosedur Re-Registrasi Keanggotaan sesuai SOP.",
+                ]);
+            }
 
             //regenerate session
             $request->session()->regenerate();
@@ -44,7 +63,6 @@ class LoginController extends Controller
             Transaction::expireOldUnpaidTransactions(auth()->user()->id);
 
             $tahun = (int) date('Y');
-            $user = auth()->user();
 
             $isAnggotaKehormatan = $user->status_anggota === 'Anggota Kehormatan';
             $paidTransaction = Transaction::where('user_id', $user->id)
@@ -105,6 +123,25 @@ class LoginController extends Controller
 
         //attempt to login
         if (auth()->attempt($credentials)) {
+            $user = auth()->user();
+
+            // Check if member is deactivated
+            if ($user->is_active === false || $user->is_active === 0) {
+                auth()->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                $alasan = $user->alasan_nonaktif_label ?? 'Nonaktif';
+                if ($user->alasan_nonaktif === 'meninggal_dunia') {
+                    return back()->withErrors([
+                        'no_anggota' => 'Akun keanggotaan ini telah dinonaktifkan secara permanen.',
+                    ]);
+                }
+
+                return back()->withErrors([
+                    'no_anggota' => "Akun Anda saat ini berstatus Nonaktif ({$alasan}). Silakan hubungi Sekretariat / Pengurus IKATWI untuk prosedur Re-Registrasi Keanggotaan sesuai SOP.",
+                ]);
+            }
 
             //regenerate session
             $request->session()->regenerate();
@@ -113,7 +150,6 @@ class LoginController extends Controller
             Transaction::expireOldUnpaidTransactions(auth()->user()->id);
 
             $tahun = (int) date('Y');
-            $user = auth()->user();
 
             $isAnggotaKehormatan = $user->status_anggota === 'Anggota Kehormatan';
             $paidTransaction = Transaction::where('user_id', $user->id)

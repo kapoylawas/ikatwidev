@@ -23,8 +23,23 @@ class UserController extends Controller
         $q = $request->q;
         $province_id = $request->province_id;
         $city_id = $request->city_id;
+        $status_keaktifan = $request->status_keaktifan;
 
         if ($isAdmin) {
+            $baseCountQuery = User::where('confirm', 'true');
+            if ($province_id) {
+                $baseCountQuery->where('province_id', $province_id);
+            }
+            if ($city_id) {
+                $baseCountQuery->where('city_id', $city_id);
+            }
+
+            $totalCount = (clone $baseCountQuery)->count();
+            $activeCount = (clone $baseCountQuery)->where(function ($query) {
+                $query->where('is_active', true)->orWhereNull('is_active');
+            })->count();
+            $inactiveCount = (clone $baseCountQuery)->where('is_active', false)->count();
+
             $users = User::where('confirm', 'true')
                 ->when($q, function ($query) use ($q) {
                     $query->where(function ($sub) use ($q) {
@@ -41,11 +56,26 @@ class UserController extends Controller
                 ->when($city_id, function ($query) use ($city_id) {
                     $query->where('city_id', $city_id);
                 })
+                ->when($status_keaktifan, function ($query) use ($status_keaktifan) {
+                    if ($status_keaktifan === 'active') {
+                        $query->where(function ($q) {
+                            $q->where('is_active', true)->orWhereNull('is_active');
+                        });
+                    } elseif ($status_keaktifan === 'inactive') {
+                        $query->where('is_active', false);
+                    } elseif (array_key_exists($status_keaktifan, User::listAlasanNonaktif())) {
+                        $query->where('is_active', false)->where('alasan_nonaktif', $status_keaktifan);
+                    }
+                })
                 ->with('roles', 'province', 'city')
                 ->orderBy('no_anggota', 'ASC')
                 ->paginate(20)
                 ->withQueryString();
         } else {
+            $totalCount = 1;
+            $activeCount = 1;
+            $inactiveCount = 0;
+
             $users = User::where('id', auth()->user()->id)
                 ->where('confirm', 'true')
                 ->with('roles', 'province', 'city')
@@ -65,10 +95,15 @@ class UserController extends Controller
             'provinces' => $provinces,
             'cities' => $cities,
             'pendingCount' => $pendingCount,
+            'totalCount' => $totalCount,
+            'activeCount' => $activeCount,
+            'inactiveCount' => $inactiveCount,
+            'alasanList' => User::listAlasanNonaktif(),
             'filters' => [
                 'q' => $q,
                 'province_id' => $province_id,
                 'city_id' => $city_id,
+                'status_keaktifan' => $status_keaktifan,
             ]
         ]);
     }
@@ -381,5 +416,73 @@ class UserController extends Controller
 
         //redirect
         return redirect()->route('account.users.verifikasi');
-    }    
+    }
+
+    /**
+     * Nonaktifkan anggota dengan alasan seragam (Permintaan Sendiri, Pelanggaran, Cuti, Nonaktif Iuran, Meninggal Dunia)
+     */
+    public function deactivate(Request $request, $id)
+    {
+        $role = auth()->user()->getRoleNames();
+        $isAdmin = ($role[0] ?? '') == 'admin' || ($role[0] ?? '') == 'admin wilayah';
+
+        if (!$isAdmin) {
+            return redirect()->route('account.dashboard')->with('error', 'Akses tidak diizinkan.');
+        }
+
+        $request->validate([
+            'alasan_nonaktif'  => 'required|in:permintaan_sendiri,pelanggaran,cuti,nonaktif_iuran,meninggal_dunia',
+            'catatan_nonaktif' => 'nullable|string|max:500',
+        ], [
+            'alasan_nonaktif.required' => 'Harap pilih salah satu alasan penonaktifan.',
+            'alasan_nonaktif.in'       => 'Pilihan alasan penonaktifan tidak valid.',
+        ]);
+
+        $user = User::findOrFail($id);
+
+        // Jangan izinkan menonaktifkan akun sendiri
+        if ($user->id === auth()->user()->id) {
+            return redirect()->back()->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        }
+
+        $user->update([
+            'is_active'        => false,
+            'alasan_nonaktif'  => $request->alasan_nonaktif,
+            'tgl_nonaktif'     => now(),
+            'catatan_nonaktif' => $request->catatan_nonaktif,
+        ]);
+
+        $alasanLabel = User::listAlasanNonaktif()[$request->alasan_nonaktif] ?? $request->alasan_nonaktif;
+
+        return redirect()->back()->with('success', "Anggota {$user->name} berhasil dinonaktifkan dengan alasan: {$alasanLabel}.");
+    }
+
+    /**
+     * Re-registrasi / Aktifkan kembali anggota (SOP Re-Registrasi untuk nomor 1-4, selain Meninggal Dunia)
+     */
+    public function reactivate(Request $request, $id)
+    {
+        $role = auth()->user()->getRoleNames();
+        $isAdmin = ($role[0] ?? '') == 'admin' || ($role[0] ?? '') == 'admin wilayah';
+
+        if (!$isAdmin) {
+            return redirect()->route('account.dashboard')->with('error', 'Akses tidak diizinkan.');
+        }
+
+        $user = User::findOrFail($id);
+
+        // SOP: Meninggal Dunia bersifat permanen dan tidak dapat diaktifkan kembali
+        if ($user->alasan_nonaktif === User::ALASAN_MENINGGAL_DUNIA) {
+            return redirect()->back()->with('error', 'Anggota dengan status Meninggal Dunia bersifat permanen dan tidak dapat diaktifkan kembali.');
+        }
+
+        $user->update([
+            'is_active'        => true,
+            'alasan_nonaktif'  => null,
+            'tgl_nonaktif'     => null,
+            'catatan_nonaktif' => null,
+        ]);
+
+        return redirect()->back()->with('success', "Keanggotaan {$user->name} berhasil diaktifkan kembali (Re-Registrasi).");
+    }
 }

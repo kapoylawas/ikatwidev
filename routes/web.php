@@ -224,6 +224,9 @@ Route::prefix('account')->group(function () {
 
         Route::match(['put', 'post'], '/users/verifNoAnggota/{user}', [\App\Http\Controllers\Account\UserController::class, 'updateVerifikasiAnggota'])->name('account.users.verif_no_anggota');
 
+        Route::post('/users/{id}/deactivate', [\App\Http\Controllers\Account\UserController::class, 'deactivate'])->name('account.users.deactivate')->middleware('permission:users.edit');
+        Route::post('/users/{id}/reactivate', [\App\Http\Controllers\Account\UserController::class, 'reactivate'])->name('account.users.reactivate')->middleware('permission:users.edit');
+
         Route::get('export-users', function () {
             return Excel::download(new UsersExport, 'usrs.xlsx');
         });

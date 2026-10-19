@@ -48,7 +48,14 @@ class SearchAnggotaController extends Controller
         $dpw = $request->dpw;
         $collation = 'utf8mb4_general_ci';
 
-        $anggota = User::with('province', 'city', 'suratStrs', 'suratSip')->withLatestTransaction();
+        $anggota = User::where(function ($q) {
+            $q->where('is_active', true)
+              ->orWhereNull('is_active');
+        })
+        ->where('confirm', 'true')
+        ->with('province', 'city', 'suratStrs', 'suratSip')
+        ->withLatestTransaction();
+
         if (!empty($dpc)) {
             $anggota = $anggota->where('city_id', $dpc);
         }
@@ -56,18 +63,17 @@ class SearchAnggotaController extends Controller
             $anggota = $anggota->where('province_id', $dpw);
         }
         if (!empty($words)) {
-            $anggota = $anggota->where(DB::raw("name COLLATE {$collation}"), 'like', '%' . $words . '%')
-                ->orWhere(DB::raw("no_anggota COLLATE {$collation}"), 'like', '%' . $words . '%')
-                ->orWhere(DB::raw("no_str COLLATE {$collation}"), 'like', '%' . $words . '%')
-                ->orWhereHas('province', function ($query) use ($words, $collation) {
-                    $query->where(DB::raw("name COLLATE {$collation}"), 'like', '%' . $words . '%');
-                })
-                ->orWhereHas('city', function ($query) use ($words, $collation) {
-                    $query->where(DB::raw("name COLLATE {$collation}"), 'like', '%' . $words . '%');
-                })
-                ->whereHas('suratStrs', function ($q) {
-                    $q->where('status_aktif', 1);
-                });
+            $anggota = $anggota->where(function ($sub) use ($words, $collation) {
+                $sub->where(DB::raw("name COLLATE {$collation}"), 'like', '%' . $words . '%')
+                    ->orWhere(DB::raw("no_anggota COLLATE {$collation}"), 'like', '%' . $words . '%')
+                    ->orWhere(DB::raw("no_str COLLATE {$collation}"), 'like', '%' . $words . '%')
+                    ->orWhereHas('province', function ($query) use ($words, $collation) {
+                        $query->where(DB::raw("name COLLATE {$collation}"), 'like', '%' . $words . '%');
+                    })
+                    ->orWhereHas('city', function ($query) use ($words, $collation) {
+                        $query->where(DB::raw("name COLLATE {$collation}"), 'like', '%' . $words . '%');
+                    });
+            });
         }
 
         $anggota = $anggota->paginate(1000);

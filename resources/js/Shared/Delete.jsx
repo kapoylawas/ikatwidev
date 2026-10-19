@@ -7,42 +7,43 @@ import { Inertia } from "@inertiajs/inertia";
 //import Sweet Alert
 import Swal from "sweetalert2";
 
-export default function Delete({ URL, id }) {
+export default function Delete({ URL, id, className, style, title }) {
     //method destroy
     const destroy = async (id) => {
         //show sweet alert
         Swal.fire({
-            title: "Are you sure?",
-            text: "You won't be able to revert this!",
+            title: "Apakah Anda yakin?",
+            text: "Data yang dihapus tidak dapat dikembalikan!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
-            confirmButtonText: "Yes, delete it!",
+            confirmButtonColor: "#dc2626",
+            cancelButtonColor: "#64748b",
+            confirmButtonText: "Ya, Hapus!",
+            cancelButtonText: "Batal",
         }).then((result) => {
             if (result.isConfirmed) {
                 //delete
                 Inertia.delete(`${URL}/${id}`);
 
                 Swal.fire({
-                    title: "Success!",
-                    text: "Data deleted successfully!",
+                    title: "Berhasil!",
+                    text: "Data berhasil dihapus!",
                     icon: "success",
                     showConfirmButton: false,
-                    timer: 2500,
+                    timer: 2000,
                 });
             }
         });
     };
 
     return (
-        <>
-            <button
-                onClick={() => destroy(id)}
-                className="btn btn-danger btn-sm"
-            >
-                <i className="fa fa-trash"></i>
-            </button>
-        </>
+        <button
+            onClick={() => destroy(id)}
+            className={className || "btn btn-danger btn-sm"}
+            style={style}
+            title={title || "Hapus"}
+        >
+            <i className="fa fa-trash"></i>
+        </button>
     );
 }
