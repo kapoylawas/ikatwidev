@@ -33,11 +33,53 @@ class DashboardController extends Controller
         $kontrak = User::where('kepegawaian', 'BLU/KONTRAK')->count();
         $pppk = User::where('kepegawaian', 'PPPK')->count();
         $belumBekerja = User::where('kepegawaian', 'Belum Bekerja')->count();
-        $poltekesKemenkesSurakarta = User::where('istitusi', 'Poltekes Kemenkes Surakarta')->count();
-        $akademiTerapiWicaraYayasanBinaWicaraJakarta = User::where('istitusi', 'Akademi Terapi Wicara Yayasan Bina Wicara Jakarta')->count();
-        $politeknikAlIslamBandung = User::where('istitusi', 'Politeknik AL Islam Bandung')->count();
-        $stikesMercubaktijayaPadang = User::where('istitusi', 'Stikes Mercubaktijaya Padang')->count();
-        $lainLain = User::where('istitusi', 'Lain-Lain')->count();
+        $politeknikArutalaJohanaHendarto = User::where('istitusi', 'POLITEKNIK ARUTALA JOHANA HENDARTO')->count();
+        $politeknikBentaraCitraBangsa = User::where('istitusi', 'POLITEKNIK BENTARA CITRA BANGSA')->count();
+        $universitasMuhammadiyahJakarta = User::whereIn('istitusi', [
+            'UNIVERSITAS MUHAMMADIYAH JAKARTA',
+            'Akademi Terapi Wicara Yayasan Bina Wicara Jakarta',
+            'Universitas Muhammadiyah Jakarta'
+        ])->count();
+        $poltekesKemenkesSurakarta = User::whereIn('istitusi', [
+            'POLTEKKES KEMENKES SURAKARTA',
+            'Poltekes Kemenkes Surakarta',
+            'Poltekkes Kemenkes Surakarta'
+        ])->count();
+        $politeknikAlIslamBandung = User::whereIn('istitusi', [
+            'POLITEKNIK AL ISLAM BANDUNG',
+            'Politeknik AL Islam Bandung',
+            'Politeknik Al Islam Bandung'
+        ])->count();
+        $universitasMercubaktijaya = User::whereIn('istitusi', [
+            'UNIVERSITAS MERCUBAKTIJAYA',
+            'Stikes Mercubaktijaya Padang',
+            'Universitas Mercubaktijaya'
+        ])->count();
+        $akademiTerapiWicaraYayasanBinaWicaraJakarta = $universitasMuhammadiyahJakarta;
+        $stikesMercubaktijayaPadang = $universitasMercubaktijaya;
+        $lainLain = User::where(function ($q) {
+            $q->where('istitusi', 'Lain-Lain')
+              ->orWhere(function ($sub) {
+                  $sub->whereNotIn('istitusi', [
+                      'POLITEKNIK ARUTALA JOHANA HENDARTO',
+                      'POLITEKNIK BENTARA CITRA BANGSA',
+                      'UNIVERSITAS MUHAMMADIYAH JAKARTA',
+                      'Akademi Terapi Wicara Yayasan Bina Wicara Jakarta',
+                      'Universitas Muhammadiyah Jakarta',
+                      'POLTEKKES KEMENKES SURAKARTA',
+                      'Poltekes Kemenkes Surakarta',
+                      'Poltekkes Kemenkes Surakarta',
+                      'POLITEKNIK AL ISLAM BANDUNG',
+                      'Politeknik AL Islam Bandung',
+                      'Politeknik Al Islam Bandung',
+                      'UNIVERSITAS MERCUBAKTIJAYA',
+                      'Stikes Mercubaktijaya Padang',
+                      'Universitas Mercubaktijaya',
+                  ])
+                  ->whereNotNull('istitusi')
+                  ->where('istitusi', '!=', '');
+              });
+        })->count();
         $klinikSwasta = User::where('bekerja', 'Klinik Swasta')->count();
         $rumahSakitSwasta = User::where('bekerja', 'Rumah Sakit Swasta')->count();
         $rumahSakitUmumPusat = User::where('bekerja', 'Rumah Sakit Umum Pusat')->count();
@@ -253,9 +295,13 @@ class DashboardController extends Controller
                 'kontrak' => $kontrak,
                 'pppk' => $pppk,
                 'belumBekerja' => $belumBekerja,
+                'politeknikArutalaJohanaHendarto' => $politeknikArutalaJohanaHendarto,
+                'politeknikBentaraCitraBangsa' => $politeknikBentaraCitraBangsa,
+                'universitasMuhammadiyahJakarta' => $universitasMuhammadiyahJakarta,
                 'poltekesKemenkesSurakarta' => $poltekesKemenkesSurakarta,
-                'akademiTerapiWicaraYayasanBinaWicaraJakarta' => $akademiTerapiWicaraYayasanBinaWicaraJakarta,
                 'politeknikAlIslamBandung' => $politeknikAlIslamBandung,
+                'universitasMercubaktijaya' => $universitasMercubaktijaya,
+                'akademiTerapiWicaraYayasanBinaWicaraJakarta' => $akademiTerapiWicaraYayasanBinaWicaraJakarta,
                 'stikesMercubaktijayaPadang' => $stikesMercubaktijayaPadang,
                 'lainLain' => $lainLain,
                 'klinikSwasta' => $klinikSwasta,

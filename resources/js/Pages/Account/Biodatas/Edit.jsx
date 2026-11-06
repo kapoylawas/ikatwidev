@@ -32,8 +32,30 @@ export default function UserEdit() {
     const [pendidikan, setPendidikan] = useState(biodata.pendidikan || "");
     const [nonlinear, setNonlinear] = useState(biodata.nonlinear || "");
     const [kepegawaian, setKepegawaian] = useState(biodata.kepegawaian || "");
+    const standardInstitusiList = [
+        "POLITEKNIK ARUTALA JOHANA HENDARTO",
+        "POLITEKNIK BENTARA CITRA BANGSA",
+        "UNIVERSITAS MUHAMMADIYAH JAKARTA",
+        "POLTEKKES KEMENKES SURAKARTA",
+        "POLITEKNIK AL ISLAM BANDUNG",
+        "UNIVERSITAS MERCUBAKTIJAYA",
+        "Lain-Lain",
+    ];
+
+    const normalizeInstitusi = (val) => {
+        if (!val) return "";
+        const v = val.trim();
+        if (v === "Poltekes Kemenkes Surakarta" || v === "Poltekkes Kemenkes Surakarta") return "POLTEKKES KEMENKES SURAKARTA";
+        if (v === "Akademi Terapi Wicara Yayasan Bina Wicara Jakarta" || v === "Universitas Muhammadiyah Jakarta") return "UNIVERSITAS MUHAMMADIYAH JAKARTA";
+        if (v === "Politeknik AL Islam Bandung" || v === "Politeknik Al Islam Bandung") return "POLITEKNIK AL ISLAM BANDUNG";
+        if (v === "Stikes Mercubaktijaya Padang" || v === "STIKes Mercubaktijaya Padang" || v === "Universitas Mercubaktijaya") return "UNIVERSITAS MERCUBAKTIJAYA";
+        if (v === "Politeknik Arutala Johana Hendarto") return "POLITEKNIK ARUTALA JOHANA HENDARTO";
+        if (v === "Politeknik Bentara Citra Bangsa") return "POLITEKNIK BENTARA CITRA BANGSA";
+        return v;
+    };
+
     const [bekerja, setBekerja] = useState(biodata.bekerja || "");
-    const [istitusi, setIstitusi] = useState(biodata.istitusi || "");
+    const [istitusi, setIstitusi] = useState(normalizeInstitusi(biodata.istitusi || ""));
     const [almtistitusi, setAlmtistitusi] = useState(biodata.almtistitusi || "");
     const [password, setPassword] = useState("");
     const [passwordConfirmation, setPasswordConfirmation] = useState("");
@@ -344,7 +366,7 @@ export default function UserEdit() {
 
                                         <div className="mb-3">
                                             <label className="form-label small fw-bold mb-1" style={{ color: '#0f172a' }}>
-                                                Nama Perguruan Tinggi Terapi Wicara
+                                                Institusi Pendidikan Terapi Wicara
                                             </label>
                                             <select
                                                 className="form-select"
@@ -352,14 +374,17 @@ export default function UserEdit() {
                                                 onChange={(e) => setIstitusi(e.target.value)}
                                                 style={{ backgroundColor: '#ffffff', color: '#0f172a', borderColor: '#cbd5e1' }}
                                             >
-                                                <option value="">-- Pilih Perguruan Tinggi --</option>
-                                                <option value="Poltekes Kemenkes Surakarta">Poltekes Kemenkes Surakarta</option>
-                                                <option value="Akademi Terapi Wicara Yayasan Bina Wicara Jakarta">
-                                                    Akademi Terapi Wicara Yayasan Bina Wicara Jakarta
-                                                </option>
-                                                <option value="Politeknik AL Islam Bandung">Politeknik AL Islam Bandung</option>
-                                                <option value="Stikes Mercubaktijaya Padang">Stikes Mercubaktijaya Padang</option>
+                                                <option value="">-- Pilih Institusi Pendidikan --</option>
+                                                <option value="POLITEKNIK ARUTALA JOHANA HENDARTO">POLITEKNIK ARUTALA JOHANA HENDARTO</option>
+                                                <option value="POLITEKNIK BENTARA CITRA BANGSA">POLITEKNIK BENTARA CITRA BANGSA</option>
+                                                <option value="UNIVERSITAS MUHAMMADIYAH JAKARTA">UNIVERSITAS MUHAMMADIYAH JAKARTA</option>
+                                                <option value="POLTEKKES KEMENKES SURAKARTA">POLTEKKES KEMENKES SURAKARTA</option>
+                                                <option value="POLITEKNIK AL ISLAM BANDUNG">POLITEKNIK AL ISLAM BANDUNG</option>
+                                                <option value="UNIVERSITAS MERCUBAKTIJAYA">UNIVERSITAS MERCUBAKTIJAYA</option>
                                                 <option value="Lain-Lain">Lain-Lain</option>
+                                                {istitusi && !standardInstitusiList.includes(istitusi) && (
+                                                    <option value={istitusi}>{istitusi}</option>
+                                                )}
                                             </select>
                                         </div>
 

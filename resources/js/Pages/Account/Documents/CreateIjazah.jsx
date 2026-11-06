@@ -138,17 +138,26 @@ export default function DocumentCreateIjazah() {
                                     )}
                                     <div className="mb-3">
                                         <label className="form-label fw-bold">
-                                            Universitas
+                                            Institusi Pendidikan / Universitas
                                         </label>
                                         <input
                                             type="text"
+                                            list="institusi-pendidikan-list"
                                             className="form-control"
                                             value={universitas}
                                             onChange={(e) =>
                                                 setUniversitas(e.target.value)
                                             }
-                                            placeholder="Nama perguruan tinggi pilihan"
+                                            placeholder="Pilih atau ketik institusi pendidikan"
                                         />
+                                        <datalist id="institusi-pendidikan-list">
+                                            <option value="POLITEKNIK ARUTALA JOHANA HENDARTO" />
+                                            <option value="POLITEKNIK BENTARA CITRA BANGSA" />
+                                            <option value="UNIVERSITAS MUHAMMADIYAH JAKARTA" />
+                                            <option value="POLTEKKES KEMENKES SURAKARTA" />
+                                            <option value="POLITEKNIK AL ISLAM BANDUNG" />
+                                            <option value="UNIVERSITAS MERCUBAKTIJAYA" />
+                                        </datalist>
                                     </div>
                                     {errors.ijazah_akhir && (
                                         <div className="alert alert-danger">
