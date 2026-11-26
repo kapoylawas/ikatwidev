@@ -315,6 +315,8 @@ class UserController extends Controller
             'email'          => $request->email,
             'phone'          => $request->phone,
             'alamat'         => $request->alamat,
+            'pendidikan'     => $request->pendidikan,
+            'istitusi'       => $request->istitusi,
             'no_str'         => $request->no_str,
             'confirm'        => 'true',
             'status_anggota' => $request->status_anggota,

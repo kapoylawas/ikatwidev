@@ -19,6 +19,7 @@ export default function UserEdit() {
     // state user
     const [name, setName] = useState(biodata.name || "");
     const [nik, setNik] = useState(biodata.nik || "");
+    const [noStr, setNoStr] = useState(biodata.no_str || (biodata.surat_strs && biodata.surat_strs.length > 0 ? biodata.surat_strs[0].no_str : "") || "");
     const [email, setEmail] = useState(biodata.email || "");
     const [phone, setPhone] = useState(biodata.phone || "");
     const [alamat, setAlamat] = useState(biodata.alamat || "");
@@ -80,6 +81,7 @@ export default function UserEdit() {
             name: name,
             email: email,
             nik: nik,
+            no_str: noStr,
             phone: phone,
             alamat: alamat,
             tempat_lahir: tempatlahir,
@@ -258,6 +260,23 @@ export default function UserEdit() {
                                             </div>
                                             <div className="col-sm-6">
                                                 <label className="form-label small fw-bold mb-1" style={{ color: '#0f172a' }}>
+                                                    No. STR (Surat Tanda Registrasi)
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    className={`form-control ${errors.no_str ? 'is-invalid' : ''}`}
+                                                    value={noStr}
+                                                    onChange={(e) => setNoStr(e.target.value)}
+                                                    placeholder="Contoh: 2206512193033931"
+                                                    style={{ backgroundColor: '#ffffff', color: '#0f172a', borderColor: '#cbd5e1' }}
+                                                />
+                                                {errors.no_str && <div className="invalid-feedback">{errors.no_str}</div>}
+                                            </div>
+                                        </div>
+
+                                        <div className="row g-2 mb-3">
+                                            <div className="col-sm-6">
+                                                <label className="form-label small fw-bold mb-1" style={{ color: '#0f172a' }}>
                                                     Email Terdaftar <span className="text-danger">*</span>
                                                 </label>
                                                 <input
@@ -270,6 +289,21 @@ export default function UserEdit() {
                                                     required
                                                 />
                                                 {errors.email && <div className="invalid-feedback">{errors.email}</div>}
+                                            </div>
+                                            <div className="col-sm-6">
+                                                <label className="form-label small fw-bold mb-1" style={{ color: '#0f172a' }}>
+                                                    Nomor Telepon / WhatsApp <span className="text-danger">*</span>
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
+                                                    value={phone}
+                                                    onChange={(e) => setPhone(e.target.value)}
+                                                    placeholder="Contoh: 08123456789"
+                                                    style={{ backgroundColor: '#ffffff', color: '#0f172a', borderColor: '#cbd5e1' }}
+                                                    required
+                                                />
+                                                {errors.phone && <div className="invalid-feedback">{errors.phone}</div>}
                                             </div>
                                         </div>
 
@@ -299,22 +333,6 @@ export default function UserEdit() {
                                                     style={{ backgroundColor: '#ffffff', color: '#0f172a', borderColor: '#cbd5e1' }}
                                                 />
                                             </div>
-                                        </div>
-
-                                        <div className="mb-3">
-                                            <label className="form-label small fw-bold mb-1" style={{ color: '#0f172a' }}>
-                                                Nomor Telepon / WhatsApp <span className="text-danger">*</span>
-                                            </label>
-                                            <input
-                                                type="text"
-                                                className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
-                                                value={phone}
-                                                onChange={(e) => setPhone(e.target.value)}
-                                                placeholder="Contoh: 08123456789"
-                                                style={{ backgroundColor: '#ffffff', color: '#0f172a', borderColor: '#cbd5e1' }}
-                                                required
-                                            />
-                                            {errors.phone && <div className="invalid-feedback">{errors.phone}</div>}
                                         </div>
 
                                         <div className="mb-0">

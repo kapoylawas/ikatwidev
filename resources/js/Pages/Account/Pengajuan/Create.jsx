@@ -151,16 +151,10 @@ export default function PengajuanCreate() {
     };
 
     // =========== FUNGSI YANG SUDAH ADA ===========
-    // Fungsi untuk memeriksa apakah saat ini dalam jadwal uji coba anggota (Sabtu & Minggu, 26 - 27 September 2026)
-    const isTrialPeriod = () => {
-        const now = new Date();
-        return now.getFullYear() === 2026 && (now.getMonth() + 1) === 9 && (now.getDate() === 26 || now.getDate() === 27);
-    };
-
-    // Fungsi untuk memeriksa apakah bulan/tanggal saat ini termasuk dalam periode yang diizinkan
+    // Fungsi untuk memeriksa apakah bulan/tanggal saat ini termasuk dalam periode yang diizinkan (Januari, Agustus, November)
     const isAllowedMonth = () => {
         const currentMonth = new Date().getMonth() + 1; // January = 1, December = 12
-        return currentMonth === 1 || currentMonth === 8 || currentMonth === 11 || isTrialPeriod(); // Januari, Agustus, November atau Uji Coba 26-27 September 2026
+        return currentMonth === 1 || currentMonth === 8 || currentMonth === 11;
     };
 
     // Fungsi untuk mendapatkan nama bulan saat ini
@@ -212,7 +206,7 @@ export default function PengajuanCreate() {
 
         if (!isAllowedMonth()) {
             setCanCreateSubmission(false);
-            setRestrictionMessage(`Pengajuan mutasi dibuka pada bulan Januari, Agustus, dan November, atau jadwal uji coba anggota (Sabtu & Minggu, 26 - 27 September 2026). Saat ini bulan ${monthName}`);
+            setRestrictionMessage(`Pengajuan mutasi dibuka pada bulan Januari, Agustus, dan November. Saat ini bulan ${monthName}`);
             return;
         }
 
@@ -247,7 +241,7 @@ export default function PengajuanCreate() {
 
     // Fungsi untuk mendapatkan nama bulan yang diizinkan
     const getAllowedMonths = () => {
-        return "Januari, Agustus, dan November (Khusus Uji Coba: 26 - 27 September 2026)";
+        return "Januari, Agustus, dan November";
     };
 
     // Fungsi untuk mendapatkan informasi batas pengajuan
@@ -268,7 +262,7 @@ export default function PengajuanCreate() {
         if (filter !== "PAID") return "AKSES DITOLAK";
         if (!isAllowedMonth()) return "TUTUP";
         if (currentMonthSubmissions >= 3) return "KUOTA HABIS";
-        return isTrialPeriod() ? "UJI COBA" : "BUKA";
+        return "BUKA";
     };
 
     // Fungsi untuk mendapatkan warna status periode
@@ -759,11 +753,7 @@ export default function PengajuanCreate() {
                                                 Akses Diberikan! - Periode {currentMonthName} {getPeriodStatus()}
                                             </h6>
                                             <p className="mb-0">
-                                                {isTrialPeriod() ? (
-                                                    <>Anda dapat membuat pengajuan mutasi dalam rangka <strong>Uji Coba Anggota (Sabtu & Minggu, 26 - 27 September 2026)</strong>. Sisa kuota: <strong>{limitInfo.remaining} dari {limitInfo.max}</strong> pengajuan bulan {currentMonthName}.</>
-                                                ) : (
-                                                    <>Anda dapat membuat pengajuan mutasi. Sisa kuota: <strong>{limitInfo.remaining} dari {limitInfo.max}</strong> pengajuan bulan {currentMonthName}.</>
-                                                )}
+                                                Anda dapat membuat pengajuan mutasi. Sisa kuota: <strong>{limitInfo.remaining} dari {limitInfo.max}</strong> pengajuan bulan {currentMonthName}.
                                             </p>
                                         </div>
                                     </div>

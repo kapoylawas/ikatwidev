@@ -30,16 +30,10 @@ export default function PengajuanIndex() {
     const [canCreateSubmission, setCanCreateSubmission] = useState(false);
     const [restrictionMessage, setRestrictionMessage] = useState("");
 
-    // Fungsi untuk memeriksa apakah saat ini dalam jadwal uji coba anggota (Sabtu & Minggu, 26 - 27 September 2026)
-    const isTrialPeriod = () => {
-        const now = new Date();
-        return now.getFullYear() === 2026 && (now.getMonth() + 1) === 9 && (now.getDate() === 26 || now.getDate() === 27);
-    };
-
-    // Fungsi untuk memeriksa apakah bulan saat ini termasuk dalam periode yang diizinkan
+    // Fungsi untuk memeriksa apakah bulan saat ini termasuk dalam periode yang diizinkan (Januari, Agustus, November)
     const isAllowedMonth = () => {
         const currentMonth = new Date().getMonth() + 1; // January = 1, December = 12
-        return currentMonth === 1 || currentMonth === 8 || currentMonth === 11 || isTrialPeriod(); // Januari, Agustus, November atau Uji Coba 26-27 September 2026
+        return currentMonth === 1 || currentMonth === 8 || currentMonth === 11;
     };
 
     // Fungsi untuk memeriksa jumlah pengajuan di bulan ini
@@ -65,7 +59,7 @@ export default function PengajuanIndex() {
         if (!isAllowedMonth()) {
             setCanCreateSubmission(false);
             const currentMonth = new Date().toLocaleString('id-ID', { month: 'long' });
-            setRestrictionMessage(`Pengajuan mutasi dibuka pada bulan Januari, Agustus, dan November, atau jadwal uji coba anggota (Sabtu & Minggu, 26 - 27 September 2026). Saat ini bulan ${currentMonth}`);
+            setRestrictionMessage(`Pengajuan mutasi dibuka pada bulan Januari, Agustus, dan November. Saat ini bulan ${currentMonth}`);
             return;
         }
 
@@ -87,7 +81,7 @@ export default function PengajuanIndex() {
 
     // Fungsi untuk mendapatkan nama bulan yang diizinkan
     const getAllowedMonths = () => {
-        return "Januari, Agustus, dan November (Khusus Uji Coba: 26 - 27 September 2026)";
+        return "Januari, Agustus, dan November";
     };
 
     // Fungsi untuk mendapatkan informasi batas pengajuan
@@ -330,11 +324,6 @@ export default function PengajuanIndex() {
                                     <div className="col-lg-5 text-lg-end mt-3 mt-lg-0">
                                         {canCreateSubmission ? (
                                             <div className="d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
-                                                {isTrialPeriod() && (
-                                                    <span className="neo-badge px-3 py-1.5" style={{ backgroundColor: '#93c5fd', color: '#000000', fontSize: '0.82rem' }}>
-                                                        <i className="fas fa-flask me-1.5"></i> Uji Coba Terbuka
-                                                    </span>
-                                                )}
                                                 <Link
                                                     href="/account/pengajuan/create"
                                                     className="neo-btn px-4 py-2"
@@ -426,25 +415,25 @@ export default function PengajuanIndex() {
                             <div className="stat-card-neo h-100 p-3 text-center">
                                 <div className="stat-icon-neo"
                                     style={{
-                                        backgroundColor: isTrialPeriod() ? '#e0e7ff' : isAllowedMonth() ? '#dcfce7' : '#fee2e2',
-                                        color: isTrialPeriod() ? '#4338ca' : isAllowedMonth() ? '#15803d' : '#dc2626'
+                                        backgroundColor: isAllowedMonth() ? '#dcfce7' : '#fee2e2',
+                                        color: isAllowedMonth() ? '#15803d' : '#dc2626'
                                     }}>
-                                    <i className={`fas ${isTrialPeriod() ? 'fa-flask' : isAllowedMonth() ? 'fa-lock-open' : 'fa-lock'}`}></i>
+                                    <i className={`fas ${isAllowedMonth() ? 'fa-lock-open' : 'fa-lock'}`}></i>
                                 </div>
                                 <div className="stat-title-neo mt-0">Status Periode</div>
                                 <div className="my-2">
                                     <span className="neo-badge px-2.5 py-1"
                                         style={{
-                                            backgroundColor: isTrialPeriod() ? '#e0e7ff' : isAllowedMonth() ? '#dcfce7' : '#fee2e2',
+                                            backgroundColor: isAllowedMonth() ? '#dcfce7' : '#fee2e2',
                                             color: '#000000',
                                             fontSize: '0.74rem'
                                         }}>
-                                        <i className={`fas ${isTrialPeriod() ? 'fa-flask' : isAllowedMonth() ? 'fa-check-circle' : 'fa-lock'} me-1`}></i>
-                                        {isTrialPeriod() ? 'Uji Coba Buka' : isAllowedMonth() ? 'Periode Buka' : 'Periode Tutup'}
+                                        <i className={`fas ${isAllowedMonth() ? 'fa-check-circle' : 'fa-lock'} me-1`}></i>
+                                        {isAllowedMonth() ? 'Periode Buka' : 'Periode Tutup'}
                                     </span>
                                 </div>
                                 <div className="fw-bolder" style={{ color: '#000000', fontSize: '0.78rem' }}>
-                                    {isTrialPeriod() ? '26 - 27 Sept' : isAllowedMonth() ? 'Akses Terbuka' : 'Belum Dibuka'}
+                                    {isAllowedMonth() ? 'Akses Terbuka' : 'Belum Dibuka'}
                                 </div>
                             </div>
                         </div>
@@ -628,50 +617,15 @@ export default function PengajuanIndex() {
                                                 PERIODE PENGAJUAN SEDANG DITUTUP
                                             </h5>
                                             <p className="mb-0 fw-bold text-white" style={{ fontSize: '0.88rem' }}>
-                                                {restrictionMessage}. Dibuka pada Januari, Agustus, November, atau sesi uji coba anggota.
+                                                {restrictionMessage}. Dibuka pada bulan Januari, Agustus, dan November.
                                             </p>
                                         </div>
                                     </div>
                                     <div className="flex-shrink-0">
                                         <span className="neo-badge px-3 py-2" style={{ backgroundColor: '#facc15', color: '#000000', fontSize: '0.85rem' }}>
                                             <i className="fas fa-calendar-alt me-1.5"></i>
-                                            Uji Coba: 26 - 27 Sept 2026
+                                            Jadwal: Jan, Ags, Nov
                                         </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {filter === "PAID" && isTrialPeriod() && (
-                        <div className="row mb-4">
-                            <div className="col-12">
-                                <div className="neo-card p-3 px-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
-                                    style={{ backgroundColor: '#16a34a', color: '#ffffff' }}>
-                                    <div className="d-flex align-items-center gap-3">
-                                        <div className="d-flex align-items-center justify-content-center"
-                                            style={{ width: '46px', height: '46px', backgroundColor: '#facc15', color: '#000000', border: '2px solid #000000', borderRadius: '10px', boxShadow: '2px 2px 0px #000000', flexShrink: 0 }}>
-                                            <i className="fas fa-flask fa-lg"></i>
-                                        </div>
-                                        <div>
-                                            <h5 className="mb-1 fw-bolder text-white" style={{ fontSize: '1.05rem' }}>
-                                                SESI UJI COBA ANGGOTA SEDANG TERBUKA!
-                                            </h5>
-                                            <p className="mb-0 fw-bold text-white" style={{ fontSize: '0.88rem' }}>
-                                                Pengajuan mutasi saat ini sedang dibuka khusus untuk <strong>Uji Coba Anggota (Sabtu & Minggu, 26 - 27 September 2026)</strong>.
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div className="flex-shrink-0">
-                                        <Link
-                                            href="/account/pengajuan/create"
-                                            className="neo-btn neo-btn-square px-3.5 py-2.5"
-                                            style={{ backgroundColor: '#facc15', color: '#000000', fontSize: '0.88rem' }}
-                                        >
-                                            <i className="fas fa-plus-circle me-2"></i>
-                                            Ajukan Pengajuan Sekarang
-                                            <i className="fas fa-arrow-right ms-2"></i>
-                                        </Link>
                                     </div>
                                 </div>
                             </div>
@@ -857,7 +811,7 @@ export default function PengajuanIndex() {
                                                                         ? "Mulai dengan membuat pengajuan mutasi pertama Anda."
                                                                         : filter !== "PAID"
                                                                             ? "Anda perlu memiliki status PAID untuk membuat pengajuan mutasi."
-                                                                            : "Saat ini bukan periode pengajuan. Tunggu bulan Januari, Agustus, November, atau jadwal uji coba (26 - 27 September 2026)."
+                                                                            : "Saat ini bukan periode pengajuan. Pengajuan mutasi dibuka pada bulan Januari, Agustus, dan November."
                                                                     }
                                                                 </p>
                                                                 {canCreateSubmission ? (

@@ -171,7 +171,11 @@ class DocumentController extends Controller
             'no_str'     => $request->no_str,
             'date_start'     => $request->date_start,
             'no_sertifikat'     => $request->no_sertifikat,
-            'user_id'     => $user,
+            'user_id'     => $user->id,
+        ]);
+
+        $user->update([
+            'no_str' => $request->no_str,
         ]);
 
         //return back
@@ -182,13 +186,23 @@ class DocumentController extends Controller
     {
         //find product image by ID
         $str_image = SuratStr::findOrFail($id);
-        // dd($str_image);
+        $userId = $str_image->user_id;
 
-        // //remove image from server
+        //remove image from server
         Storage::disk('local')->delete('public/str/'.basename($str_image->image));
 
         //delete image
         $str_image->delete();
+
+        //update user no_str to latest remaining str or null
+        $latestRemainingStr = SuratStr::where('user_id', $userId)
+            ->whereNotNull('no_str')
+            ->where('no_str', '!=', '')
+            ->orderByDesc('date_end')
+            ->orderByDesc('id')
+            ->value('no_str');
+
+        User::where('id', $userId)->update(['no_str' => $latestRemainingStr]);
 
         //redirect
         return redirect()->back();

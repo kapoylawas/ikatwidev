@@ -216,6 +216,21 @@ class User extends Authenticatable
         return $this->hasMany(SuratStr::class);
     }
 
+    protected function noStr(): Attribute
+    {
+        return Attribute::make(
+            get: function ($value) {
+                if (!empty($value)) {
+                    return $value;
+                }
+                if ($this->relationLoaded('suratStrs')) {
+                    return $this->suratStrs->first()?->no_str;
+                }
+                return $value;
+            },
+        );
+    }
+
     public function suratSip()
     {
         return $this->hasMany(SuratSip::class);

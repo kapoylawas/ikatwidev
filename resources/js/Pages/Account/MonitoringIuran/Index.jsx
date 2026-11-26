@@ -15,6 +15,10 @@ export default function MonitoringIuranIndex() {
     const [selectedDpc, setSelectedDpc] = useState(filters?.city_id || "");
     const [activeUserDetail, setActiveUserDetail] = useState(null);
 
+    const yearsRangeLabel = availableYears && availableYears.length > 0
+        ? `${availableYears[0]} - ${availableYears[availableYears.length - 1]}`
+        : `2024 - ${new Date().getFullYear()}`;
+
     const isInitialMount = useRef(true);
     const searchDebounceTimer = useRef(null);
 
@@ -138,7 +142,7 @@ export default function MonitoringIuranIndex() {
                             </h1>
                             <span className="badge-tahun-pill">
                                 <i className="fa fa-calendar-alt me-1.5"></i>
-                                {tahun === 'all' ? 'Semua Tahun (2024 - 2026)' : `Tahun ${tahun}`}
+                                {tahun === 'all' ? `Semua Tahun (${yearsRangeLabel})` : `Tahun ${tahun}`}
                             </span>
                         </div>
                         <p className="text-muted small mb-0 mt-1">
@@ -476,7 +480,7 @@ export default function MonitoringIuranIndex() {
                             </span>
                             <div>
                                 <span className="fw-bold text-dark" style={{ fontSize: '0.96rem' }}>
-                                    Daftar Pembayaran Iuran Anggota — {tahun === 'all' ? 'Multi-Tahun (2024 - 2026)' : `Tahun ${tahun}`}
+                                    Daftar Pembayaran Iuran Anggota — {tahun === 'all' ? `Multi-Tahun (${yearsRangeLabel})` : `Tahun ${tahun}`}
                                 </span>
                                 <small className="text-muted d-block" style={{ fontSize: '0.75rem' }}>
                                     Menampilkan status pelunasan per tahun untuk setiap anggota terdaftar
@@ -817,7 +821,7 @@ export default function MonitoringIuranIndex() {
                                 <div className="d-flex justify-content-between align-items-center mb-3">
                                     <h6 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2" style={{ fontSize: '0.92rem' }}>
                                         <i className="fa fa-calendar-check text-success"></i>
-                                        <span>Status Iuran Multi-Tahun (2024 - 2026)</span>
+                                        <span>Status Iuran Multi-Tahun ({yearsRangeLabel})</span>
                                     </h6>
                                     <small className="text-muted" style={{ fontSize: '0.75rem' }}>
                                         Standar: Rp 300.000 / tahun
@@ -991,7 +995,7 @@ export default function MonitoringIuranIndex() {
                                             }}
                                         >
                                             <i className="fa fa-check-circle"></i>
-                                            <span>Seluruh Iuran Lunas (2024 - 2026)</span>
+                                            <span>Seluruh Iuran Lunas ({yearsRangeLabel})</span>
                                         </span>
                                     )}
                                 </div>

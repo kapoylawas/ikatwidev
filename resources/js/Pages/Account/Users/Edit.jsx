@@ -16,11 +16,35 @@ import Swal from "sweetalert2";
 export default function UserEdit() {
     const { errors, roles, provinces, cities, user, auth } = usePage().props;
 
+    const standardInstitusiList = [
+        "POLITEKNIK ARUTALA JOHANA HENDARTO",
+        "POLITEKNIK BENTARA CITRA BANGSA",
+        "UNIVERSITAS MUHAMMADIYAH JAKARTA",
+        "POLTEKKES KEMENKES SURAKARTA",
+        "POLITEKNIK AL ISLAM BANDUNG",
+        "UNIVERSITAS MERCUBAKTIJAYA",
+        "Lain-Lain",
+    ];
+
+    const normalizeInstitusi = (val) => {
+        if (!val) return "";
+        const v = val.trim();
+        if (v === "Poltekes Kemenkes Surakarta" || v === "Poltekkes Kemenkes Surakarta") return "POLTEKKES KEMENKES SURAKARTA";
+        if (v === "Akademi Terapi Wicara Yayasan Bina Wicara Jakarta" || v === "Universitas Muhammadiyah Jakarta") return "UNIVERSITAS MUHAMMADIYAH JAKARTA";
+        if (v === "Politeknik AL Islam Bandung" || v === "Politeknik Al Islam Bandung") return "POLITEKNIK AL ISLAM BANDUNG";
+        if (v === "Stikes Mercubaktijaya Padang" || v === "STIKes Mercubaktijaya Padang" || v === "Universitas Mercubaktijaya") return "UNIVERSITAS MERCUBAKTIJAYA";
+        if (v === "Politeknik Arutala Johana Hendarto") return "POLITEKNIK ARUTALA JOHANA HENDARTO";
+        if (v === "Politeknik Bentara Citra Bangsa") return "POLITEKNIK BENTARA CITRA BANGSA";
+        return v;
+    };
+
     // state user
     const [name, setName] = useState(user.name || "");
     const [nik, setNik] = useState(user.nik || "");
     const [email, setEmail] = useState(user.email || "");
     const [phone, setPhone] = useState(user.phone || "");
+    const [pendidikan, setPendidikan] = useState(user.pendidikan || "");
+    const [istitusi, setIstitusi] = useState(normalizeInstitusi(user.istitusi || ""));
     const [alamat, setAlamat] = useState(user.alamat || "");
     const [provinceID, setProvinceID] = useState(user.province_id || "");
     const [cityID, setCityID] = useState(user.city_id || "");
@@ -160,6 +184,8 @@ export default function UserEdit() {
                 email: email,
                 phone: phone,
                 nik: nik,
+                pendidikan: pendidikan,
+                istitusi: istitusi,
                 province_id: provinceID,
                 city_id: cityID,
                 alamat: alamat,
@@ -625,6 +651,48 @@ export default function UserEdit() {
                                         <div className="invalid-feedback small mt-1">{errors.phone}</div>
                                     )}
                                 </div>
+
+                                {/* Jenjang Pendidikan */}
+                                <div className="col-12 col-md-5">
+                                    <label className="form-label small fw-bold text-slate-800 mb-1.5 text-uppercase">
+                                        <i className="fa fa-graduation-cap me-1.5 text-primary"></i> Jenjang Pendidikan Terapi Wicara
+                                    </label>
+                                    <select
+                                        className="form-select form-control-custom"
+                                        value={pendidikan || ""}
+                                        onChange={(e) => setPendidikan(e.target.value)}
+                                    >
+                                        <option value="">-- Pilih Jenjang Pendidikan --</option>
+                                        <option value="D3">D3 (Diploma Tiga)</option>
+                                        <option value="D4">D4 (Diploma Empat)</option>
+                                        <option value="S2 (Magister Terapi Wicara)">S2 (Magister Terapi Wicara)</option>
+                                        <option value="S3 (Doktor Terapi Wicara)">S3 (Doktor Terapi Wicara)</option>
+                                    </select>
+                                </div>
+
+                                {/* Institusi Pendidikan Terapi Wicara */}
+                                <div className="col-12 col-md-7">
+                                    <label className="form-label small fw-bold text-slate-800 mb-1.5 text-uppercase">
+                                        <i className="fa fa-university me-1.5 text-emerald-600"></i> Institusi Pendidikan Terapi Wicara
+                                    </label>
+                                    <select
+                                        className="form-select form-control-custom"
+                                        value={istitusi || ""}
+                                        onChange={(e) => setIstitusi(e.target.value)}
+                                    >
+                                        <option value="">-- Pilih Institusi Pendidikan --</option>
+                                        <option value="POLITEKNIK ARUTALA JOHANA HENDARTO">POLITEKNIK ARUTALA JOHANA HENDARTO</option>
+                                        <option value="POLITEKNIK BENTARA CITRA BANGSA">POLITEKNIK BENTARA CITRA BANGSA</option>
+                                        <option value="UNIVERSITAS MUHAMMADIYAH JAKARTA">UNIVERSITAS MUHAMMADIYAH JAKARTA</option>
+                                        <option value="POLTEKKES KEMENKES SURAKARTA">POLTEKKES KEMENKES SURAKARTA</option>
+                                        <option value="POLITEKNIK AL ISLAM BANDUNG">POLITEKNIK AL ISLAM BANDUNG</option>
+                                        <option value="UNIVERSITAS MERCUBAKTIJAYA">UNIVERSITAS MERCUBAKTIJAYA</option>
+                                        <option value="Lain-Lain">Lain-Lain</option>
+                                        {istitusi && !standardInstitusiList.includes(istitusi) && (
+                                            <option value={istitusi}>{istitusi}</option>
+                                        )}
+                                    </select>
+                                </div>
                             </div>
 
                             {/* SECTION 3: Wilayah & Status Keanggotaan */}
@@ -864,6 +932,8 @@ export default function UserEdit() {
                                         setNik(user.nik || "");
                                         setEmail(user.email || "");
                                         setPhone(user.phone || "");
+                                        setPendidikan(user.pendidikan || "");
+                                        setIstitusi(normalizeInstitusi(user.istitusi || ""));
                                         setAlamat(user.alamat || "");
                                         setProvinceID(user.province_id || "");
                                         setCityID(user.city_id || "");

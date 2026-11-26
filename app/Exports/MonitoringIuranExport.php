@@ -16,7 +16,7 @@ class MonitoringIuranExport implements FromCollection, WithHeadings, WithMapping
 {
     protected $request;
     protected $rowNumber = 0;
-    protected $years = [2024, 2025, 2026];
+    protected $years = [];
 
     public function __construct(Request $request)
     {

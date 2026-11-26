@@ -17,6 +17,7 @@ export default function BiodataIndex() {
     const isPaid = transactions && transactions.some((ts) => ts.status === "PAID");
     const isHonorary = statusAnggota?.status_anggota === "Anggota Kehormatan";
     const canAccessEkta = isPaid || isHonorary;
+    const activeStr = biodata.no_str || (biodata.surat_strs && biodata.surat_strs.length > 0 ? biodata.surat_strs[0].no_str : null);
 
     // Copy to clipboard helper
     const handleCopy = (text, type) => {
@@ -172,7 +173,19 @@ export default function BiodataIndex() {
                                         <div className="col-sm-6">
                                             <div className="bio-field-box bio-field-emerald">
                                                 <span className="bio-label text-emerald-label"><i className="fa fa-certificate me-1.5 text-success"></i>No. STR</span>
-                                                <span className="bio-value">{biodata.no_str || "-"}</span>
+                                                <div className="d-flex align-items-center justify-content-between">
+                                                    <span className="bio-value">{activeStr || "-"}</span>
+                                                    {activeStr && (
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-sm btn-link p-0 text-muted bio-copy-btn"
+                                                            onClick={() => handleCopy(activeStr, "str")}
+                                                            title="Salin No. STR"
+                                                        >
+                                                            <i className={`fa ${copiedText === 'str' ? 'fa-check text-success' : 'fa-copy'}`}></i>
+                                                        </button>
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
 

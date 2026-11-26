@@ -15,7 +15,19 @@ class BiodataController extends Controller
     public function index()
     {
 
-        $biodata = User::where('id', auth()->user()->id)->with('province', 'city')->first();
+        $biodata = User::where('id', auth()->user()->id)
+            ->with(['province', 'city', 'suratStrs' => function ($q) {
+                $q->orderByDesc('date_end')->orderByDesc('id');
+            }])
+            ->first();
+
+        if ($biodata && empty($biodata->no_str)) {
+            $latestStr = $biodata->suratStrs->first();
+            if ($latestStr && !empty($latestStr->no_str)) {
+                $biodata->no_str = $latestStr->no_str;
+                User::where('id', $biodata->id)->update(['no_str' => $latestStr->no_str]);
+            }
+        }
 
         $tahun = date('Y');
         $transactions = Transaction::with('user', 'transactionDetails')
@@ -40,7 +52,16 @@ class BiodataController extends Controller
     public function edit($id)
     {
         //get user
-        $biodata = User::with('roles')->findOrFail($id);
+        $biodata = User::with(['roles', 'suratStrs' => function ($q) {
+            $q->orderByDesc('date_end')->orderByDesc('id');
+        }])->findOrFail($id);
+
+        if (empty($biodata->no_str)) {
+            $latestStr = $biodata->suratStrs->first();
+            if ($latestStr && !empty($latestStr->no_str)) {
+                $biodata->no_str = $latestStr->no_str;
+            }
+        }
 
         //get roles
         $provinces = Province::all();
