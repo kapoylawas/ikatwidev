@@ -70,4 +70,30 @@ class Pengajuan extends Model
             get: fn($document) => asset('/storage/document/' . $document),
         );
     }
+
+    /**
+     * Terapkan mutasi yang disetujui ke data anggota (DPW/DPC tujuan).
+     * Melempar exception jika tujuan belum lengkap, agar status "selesai"
+     * tidak tersimpan tanpa benar-benar memindahkan anggota.
+     */
+    public function finalizeMutasi(): void
+    {
+        $user = User::find($this->user_id);
+        if (!$user) {
+            throw new \Exception("User dengan ID {$this->user_id} tidak ditemukan");
+        }
+
+        if (empty($this->tujuan_mutasi) || empty($this->dpc_mutasi)) {
+            throw new \Exception('Tujuan mutasi (DPW dan DPC) wajib diisi sebelum status diubah menjadi Selesai.');
+        }
+
+        $user->province_id = $this->tujuan_mutasi;
+        $user->city_id     = $this->dpc_mutasi;
+        $user->save();
+
+        // No urut = ID + 00 (misal: ID 5 -> 500); hanya diisi sekali
+        if (empty($this->no_urut) || $this->no_urut === '0') {
+            $this->update(['no_urut' => $this->id . '00']);
+        }
+    }
 }

@@ -27,49 +27,32 @@ class CallbackController extends Controller
 
         try {
             $callback = \Duitku\Api::callback($duitkuConfig);
-        
+
             header('Content-Type: application/json');
             $notif = json_decode($callback);
-        
+
             //get transaction
             $transaction = Transaction::where('invoice', $notif->merchantOrderId)->first();
-        
+
+            if (!$transaction) {
+                \Log::warning('Callback Duitku untuk invoice tidak dikenal: ' . ($notif->merchantOrderId ?? '-'));
+                return;
+            }
+
             if ($notif->resultCode == "00") {
-                
-                // Action Success
-                $transaction->status = 'PAID';
-                $transaction->save();
 
-                // Auto-cancel previous superseded UNPAID transactions for this user for all covered years
-                $coveredYears = $transaction->transactionDetails()->pluck('tahun')->filter()->unique()->values()->all();
-                if ($transaction->tahun && !in_array($transaction->tahun, $coveredYears)) {
-                    $coveredYears[] = $transaction->tahun;
+                // Success: idempotent, juga membatalkan UNPAID lain untuk tahun yang sama
+                $transaction->markPaid();
+
+            } else if ($transaction->status !== 'PAID') {
+                // Transaksi yang sudah PAID tidak boleh diturunkan oleh callback gagal/susulan
+                if ($notif->resultCode == "01") {
+                    $transaction->status = 'UNPAID';
+                    $transaction->save();
+                } else if ($notif->resultCode == "02") {
+                    $transaction->status = 'CANCELLED';
+                    $transaction->save();
                 }
-
-                if (!empty($coveredYears)) {
-                    Transaction::where('user_id', $transaction->user_id)
-                        ->where('id', '!=', $transaction->id)
-                        ->where('status', 'UNPAID')
-                        ->where(function ($q) use ($coveredYears) {
-                            $q->whereIn('tahun', $coveredYears)
-                              ->orWhereHas('transactionDetails', function ($qd) use ($coveredYears) {
-                                  $qd->whereIn('tahun', $coveredYears);
-                              });
-                        })
-                        ->update(['status' => 'CANCELLED']);
-                }
-
-            } else if ($notif->resultCode == "01") {
-                
-                // Action Failed
-                $transaction->status = 'UNPAID';
-                $transaction->save();
-                
-            } else if ($notif->resultCode == "02") {
-                
-                // Action Failed
-                $transaction->status = 'CANCELLED';
-                $transaction->save();
             }
         } catch (Exception $e) {
             http_response_code(400);

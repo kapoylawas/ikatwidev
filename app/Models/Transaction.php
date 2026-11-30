@@ -115,6 +115,100 @@ class Transaction extends Model
     }
 
     /**
+     * Tandai transaksi sebagai PAID (idempotent) dan batalkan transaksi UNPAID lain
+     * yang mencakup tahun-tahun yang sama.
+     */
+    public function markPaid(): void
+    {
+        if ($this->status !== 'PAID') {
+            $this->status = 'PAID';
+            $this->save();
+        }
+
+        $coveredYears = $this->transactionDetails()->pluck('tahun')->filter()->unique()->values()->all();
+        if ($this->tahun && !in_array($this->tahun, $coveredYears)) {
+            $coveredYears[] = $this->tahun;
+        }
+
+        if (!empty($coveredYears)) {
+            self::where('user_id', $this->user_id)
+                ->where('id', '!=', $this->id)
+                ->where('status', 'UNPAID')
+                ->where(function ($q) use ($coveredYears) {
+                    $q->whereIn('tahun', $coveredYears)
+                      ->orWhereHas('transactionDetails', function ($qd) use ($coveredYears) {
+                          $qd->whereIn('tahun', $coveredYears);
+                      });
+                })
+                ->update(['status' => 'CANCELLED']);
+        }
+    }
+
+    /**
+     * Cek status transaksi langsung ke Duitku. Jika ternyata sudah dibayar
+     * (callback terlewat / terlambat), tandai PAID. Return true jika PAID.
+     */
+    public function syncWithGateway(): bool
+    {
+        if ($this->status === 'PAID') {
+            return true;
+        }
+
+        if (!$this->invoice || !$this->reference) {
+            return false;
+        }
+
+        // Cek ke Duitku paling sering sekali per 5 menit per transaksi (hindari beban & request berulang)
+        if (!\Illuminate\Support\Facades\Cache::add('duitku_status_check_' . $this->id, 1, 300)) {
+            return false;
+        }
+
+        try {
+            $merchantCode = config('duitku.merchant_code');
+            $apiKey       = config('duitku.merchant_key');
+            $baseUrl      = config('duitku.sandbox_mode')
+                ? \Duitku\Config::SANDBOX_API_URL
+                : \Duitku\Config::PASSPORT_API_URL;
+
+            // Timeout pendek: halaman tagihan tidak boleh menunggu Duitku yang lambat
+            $response = \Illuminate\Support\Facades\Http::timeout(4)
+                ->connectTimeout(3)
+                ->asJson()
+                ->post($baseUrl . '/webapi/api/merchant/transactionStatus', [
+                    'merchantCode'    => $merchantCode,
+                    'merchantOrderId' => $this->invoice,
+                    'signature'       => md5($merchantCode . $this->invoice . $apiKey),
+                ]);
+
+            if ($response->successful() && (string) $response->json('statusCode') === '00') {
+                $this->markPaid();
+                return true;
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Duitku status check gagal untuk ' . $this->invoice . ': ' . $e->getMessage());
+        }
+
+        return false;
+    }
+
+    /**
+     * Sinkronkan transaksi iuran milik user yang belum PAID (30 hari terakhir)
+     * agar pembayaran yang callback-nya terlewat tetap terverifikasi.
+     */
+    public static function syncPendingForUser($userId, int $limit = 3): void
+    {
+        self::where('user_id', $userId)
+            ->whereIn('status', ['UNPAID', 'EXPIRED', 'CANCELLED'])
+            ->whereNotNull('reference')
+            ->whereNotNull('tahun')
+            ->where('created_at', '>=', \Carbon\Carbon::now()->subDays(30))
+            ->latest()
+            ->limit($limit)
+            ->get()
+            ->each(fn ($tx) => $tx->syncWithGateway());
+    }
+
+    /**
      * Check if a specific year is PAID by the user
      */
     public static function isYearPaid($userId, $year)

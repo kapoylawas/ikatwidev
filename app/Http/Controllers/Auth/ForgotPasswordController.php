@@ -21,19 +21,20 @@ class ForgotPasswordController extends Controller
         ]);
 
         $identifier = trim($request->no_anggota);
-        $nik = trim($request->nik);
+        // Normalisasi NIK: hanya digit (abaikan spasi, titik, tanda kutip dari input/data lama)
+        $nik = preg_replace('/\D+/', '', $request->nik);
 
-        // Mencari user berdasarkan (no_anggota atau email) dan nik
+        // Mencari user berdasarkan (no_anggota atau email) dan NIK (dibandingkan setelah dinormalisasi)
         $user = User::where(function ($q) use ($identifier) {
             $q->where('no_anggota', $identifier)
               ->orWhere('email', $identifier);
         })
-        ->where('nik', $nik)
-        ->first();
+        ->get()
+        ->first(fn ($u) => $nik !== '' && preg_replace('/\D+/', '', (string) $u->nik) === $nik);
 
         if ($user) {
-            // Update password menjadi NIK
-            $user->password = bcrypt(trim($user->nik));
+            // Password baru = 16 digit NIK (digit saja, sesuai petunjuk di halaman reset)
+            $user->password = bcrypt($nik);
             $user->save();
 
             // Redirect ke route login dengan notifikasi sukses

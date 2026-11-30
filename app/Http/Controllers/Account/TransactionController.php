@@ -75,6 +75,12 @@ class TransactionController extends Controller
         //get detail transaction by "reference"
         $transaction = Transaction::with('transactionDetails.product', 'user', 'province', 'city')->where('invoice', $invoice)->firstOrFail();
 
+        // Callback Duitku bisa terlewat: verifikasi langsung ke gateway sebelum menandai expired
+        if ($transaction->status !== 'PAID' && $transaction->user_id === auth()->user()->id) {
+            $transaction->syncWithGateway();
+            $transaction->refresh();
+        }
+
         // Check if this particular transaction has just expired
         if ($transaction->status === 'UNPAID' && $transaction->is_expired) {
             $transaction->status = 'EXPIRED';

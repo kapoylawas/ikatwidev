@@ -32,14 +32,14 @@ Route::get('/login', [\App\Http\Controllers\Auth\LoginController::class, 'index'
 // route lupa password
 Route::get('/reset-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'index'])->name('reset-password')->middleware('guest');
 Route::get('/resetPassword', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'index'])->middleware('guest');
-Route::post('/resetPassword', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'store'])->name('resetPassword')->middleware('guest');
-Route::post('/reset-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'store'])->middleware('guest');
+Route::post('/resetPassword', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'store'])->name('resetPassword')->middleware('guest','throttle:20,1');
+Route::post('/reset-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'store'])->middleware('guest','throttle:20,1');
 
 //route login store anggota lama
-Route::post('/loginAnggotaLama', [\App\Http\Controllers\Auth\LoginController::class, 'store'])->name('login.store')->middleware('guest');
+Route::post('/loginAnggotaLama', [\App\Http\Controllers\Auth\LoginController::class, 'store'])->name('login.store')->middleware('guest', 'throttle:40,1');
 
 //route login store anggota baru
-Route::post('/loginAnggotaBaru', [\App\Http\Controllers\Auth\LoginController::class, 'storeAnggotaBaru'])->name('login.storeAnggotaBaru')->middleware('guest');
+Route::post('/loginAnggotaBaru', [\App\Http\Controllers\Auth\LoginController::class, 'storeAnggotaBaru'])->name('login.storeAnggotaBaru')->middleware('guest', 'throttle:40,1');
 
 //route logout
 Route::post('/logout', \App\Http\Controllers\Auth\LogoutController::class)->name('logout')->middleware('auth');
@@ -105,6 +105,8 @@ Route::prefix('account')->group(function () {
 
         // verifikasi anggota baru list
         Route::get('/verifikasi-users', [\App\Http\Controllers\Account\UserController::class, 'verifikasiList'])->name('account.users.verifikasi')->middleware('permission:users.index');
+
+        Route::post('/verifikasi-users/massal', [\App\Http\Controllers\Account\UserController::class, 'verifikasiMassal'])->name('account.users.verifikasi_massal')->middleware('permission:users.index');
 
         // cek status anggota STR
         Route::get('/users/verifikasiAnggota/{id}', [\App\Http\Controllers\Account\UserController::class, 'verifikasiAnggota']);

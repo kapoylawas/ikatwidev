@@ -9,6 +9,13 @@ import hasAnyPermission from "../../../Utils/Permissions";
 export default function VerifikasiList() {
     const { users, provinces, cities, filters } = usePage().props;
 
+    const verifikasiSemua = () => {
+        const ids = users.data.map((u) => u.id);
+        if (ids.length === 0) return;
+        if (!window.confirm(`Verifikasi ${ids.length} pendaftar di halaman ini dan terbitkan nomor anggota? Pastikan berkas pakta integritas sudah diperiksa.`)) return;
+        Inertia.post("/account/verifikasi-users/massal", { ids });
+    };
+
     const [search, setSearch] = useState(filters?.q || "");
     const [selectedDpw, setSelectedDpw] = useState(filters?.province_id || "");
     const [selectedDpc, setSelectedDpc] = useState(filters?.city_id || "");
@@ -202,8 +209,15 @@ export default function VerifikasiList() {
                                 </span>
                             </div>
                         </div>
-                        <div className="badge-total-pill shadow-sm">
-                            <span className="text-slate-600 fw-normal">Total:</span> <strong>{users.total}</strong> pendaftar
+                        <div className="d-flex align-items-center gap-2">
+                            {users.data.length > 0 && (
+                                <button type="button" className="btn btn-success btn-sm fw-semibold" onClick={verifikasiSemua}>
+                                    Verifikasi semua di halaman ini ({users.data.length})
+                                </button>
+                            )}
+                            <div className="badge-total-pill shadow-sm">
+                                <span className="text-slate-600 fw-normal">Total:</span> <strong>{users.total}</strong> pendaftar
+                            </div>
                         </div>
                     </div>
 

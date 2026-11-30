@@ -12,6 +12,9 @@ class TagihanController extends Controller
 {
     public function index()
     {
+        // Pulihkan pembayaran yang callback-nya terlewat (cek langsung ke Duitku)
+        Transaction::syncPendingForUser(auth()->user()->id);
+
         // Auto-expire old unpaid transactions
         Transaction::expireOldUnpaidTransactions(auth()->user()->id);
 
@@ -40,7 +43,8 @@ class TagihanController extends Controller
         $status = 'UNPAID_NO_CART';
         if ($isAnggotaKehormatan) {
             $status = 'EXEMPT';
-        } elseif ($currentTx && $currentTx->status === 'PAID') {
+        } elseif (Transaction::isYearPaid($user->id, $currentYear)) {
+            // Termasuk pembayaran multi-tahun & transaksi PAID lama walau transaksi terakhir CANCELLED/EXPIRED
             $status = 'PAID';
         } elseif ($currentTx && $currentTx->status === 'UNPAID') {
             $status = 'UNPAID_PENDING';

@@ -76,113 +76,73 @@ class BiodataController extends Controller
 
     public function update(Request $request, User $biodata)
     {
+        // Anggota hanya boleh mengubah biodatanya sendiri (admin boleh mengubah semua)
+        $actor = auth()->user();
+        if ($actor->id !== $biodata->id && !$actor->hasAnyRole(['admin', 'admin wilayah'])) {
+            abort(403);
+        }
 
-        if ($request->file('image')) {
-            //remove old image
-            Storage::disk('local')->delete('public/users/' . basename($biodata->image));
+        $request->validate(
+            [
+                'name'     => 'required|string|max:255',
+                'email'    => 'required|email|max:255|unique:users,email,' . $biodata->id,
+                'nik'      => 'nullable|string|max:16|unique:users,nik,' . $biodata->id,
+                'phone'    => 'nullable|string|max:30',
+                'image'    => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+                'password' => 'nullable|string|min:6',
+            ],
+            [
+                'name.required'  => 'Nama lengkap tidak boleh kosong',
+                'email.required' => 'Email tidak boleh kosong',
+                'email.email'    => 'Format email tidak valid',
+                'email.unique'   => 'Email sudah digunakan oleh anggota lain',
+                'nik.max'        => 'NIK maksimal 16 angka',
+                'nik.unique'     => 'NIK sudah terdaftar pada anggota lain',
+                'image.image'    => 'Foto profil harus berupa file gambar',
+                'image.mimes'    => 'Foto profil harus berformat JPG, PNG, atau WEBP',
+                'image.max'      => 'Ukuran foto profil maksimal 2MB',
+                'password.min'   => 'Password minimal 6 karakter',
+            ]
+        );
 
-            // upload new image
+        $data = [
+            'name'                  => $request->name,
+            'nik'                   => $request->nik,
+            'email'                 => $request->email,
+            'alamat'                => $request->alamat,
+            'no_str'                => $request->no_str,
+            'phone'                 => $request->phone,
+            'tempat_lahir'          => $request->tempat_lahir,
+            'tgl_lahir'             => $request->tgl_lahir,
+            'lokasi_pekerjaan'      => $request->lokasi_pekerjaan,
+            'status_anggota'        => $request->status_anggota,
+            'pendidikan'            => $request->pendidikan,
+            'nonlinear'             => $request->nonlinear,
+            'kepegawaian'           => $request->kepegawaian,
+            'bekerja'               => $request->bekerja,
+            'istitusi'              => $request->istitusi,
+            'almtistitusi'          => $request->almtistitusi,
+            'alamat_tempat_bekerja' => $request->alamat_tempat_bekerja,
+            'province_id'           => $request->province_id,
+            'city_id'               => $request->city_id,
+            'kelengkapan'           => 'true',
+        ];
+
+        if ($request->hasFile('image')) {
+            if ($biodata->image) {
+                Storage::disk('local')->delete('public/users/' . basename($biodata->image));
+            }
+
             $image = $request->file('image');
             $image->storeAs('public/users', $image->hashName());
-
-            $biodata->update([
-                'name'      => $request->name,
-                'nik'      => $request->nik,
-                'email'     => $request->email,
-                'alamat'     => $request->alamat,
-                'no_str'     => $request->no_str,
-                'phone'     => $request->phone,
-                'tempat_lahir'     => $request->tempat_lahir,
-                'tgl_lahir'     => $request->tgl_lahir,
-                'lokasi_pekerjaan'     => $request->lokasi_pekerjaan,
-                'status_anggota'     => $request->status_anggota,
-                'pendidikan'     => $request->pendidikan,
-                'nonlinear'     => $request->nonlinear,
-                'kepegawaian'     => $request->kepegawaian,
-                'bekerja'     => $request->bekerja,
-                'istitusi'     => $request->istitusi,
-                'almtistitusi'     => $request->almtistitusi,
-                'alamat_tempat_bekerja'     => $request->alamat_tempat_bekerja,
-                'province_id'      => $request->province_id,
-                'city_id'      => $request->city_id,
-                'kelengkapan'     => 'true',
-                'image' => $image->hashName(),
-            ]);
+            $data['image'] = $image->hashName();
         }
 
-        $biodata->update([
-            'name'      => $request->name,
-            'nik'      => $request->nik,
-            'email'     => $request->email,
-            'alamat'     => $request->alamat,
-            'no_str'     => $request->no_str,
-            'phone'     => $request->phone,
-            'tempat_lahir'     => $request->tempat_lahir,
-            'tgl_lahir'     => $request->tgl_lahir,
-            'lokasi_pekerjaan'     => $request->lokasi_pekerjaan,
-            'status_anggota'     => $request->status_anggota,
-            'pendidikan'     => $request->pendidikan,
-            'nonlinear'     => $request->nonlinear,
-            'kepegawaian'     => $request->kepegawaian,
-            'bekerja'     => $request->bekerja,
-            'istitusi'     => $request->istitusi,
-            'almtistitusi'     => $request->almtistitusi,
-            'alamat_tempat_bekerja'     => $request->alamat_tempat_bekerja,
-            'province_id'      => $request->province_id,
-            'city_id'      => $request->city_id,
-            'kelengkapan'     => 'true',
-        ]);
-
-        if ($request->password == '') {
-
-            $biodata->update([
-                'name'      => $request->name,
-                'nik'      => $request->nik,
-                'email'     => $request->email,
-                'alamat'     => $request->alamat,
-                'no_str'     => $request->no_str,
-                'phone'     => $request->phone,
-                'tempat_lahir'     => $request->tempat_lahir,
-                'tgl_lahir'     => $request->tgl_lahir,
-                'lokasi_pekerjaan'     => $request->lokasi_pekerjaan,
-                'status_anggota'     => $request->status_anggota,
-                'pendidikan'     => $request->pendidikan,
-                'nonlinear'     => $request->nonlinear,
-                'kepegawaian'     => $request->kepegawaian,
-                'bekerja'     => $request->bekerja,
-                'istitusi'     => $request->istitusi,
-                'almtistitusi'     => $request->almtistitusi,
-                'alamat_tempat_bekerja'     => $request->alamat_tempat_bekerja,
-                'province_id'      => $request->province_id,
-                'city_id'      => $request->city_id,
-                'kelengkapan'     => 'true',
-            ]);
-        } else {
-
-            $biodata->update([
-                'name'      => $request->name,
-                'nik'      => $request->nik,
-                'email'     => $request->email,
-                'alamat'     => $request->alamat,
-                'no_str'     => $request->no_str,
-                'phone'     => $request->phone,
-                'tempat_lahir'     => $request->tempat_lahir,
-                'tgl_lahir'     => $request->tgl_lahir,
-                'lokasi_pekerjaan'     => $request->lokasi_pekerjaan,
-                'status_anggota'     => $request->status_anggota,
-                'pendidikan'     => $request->pendidikan,
-                'nonlinear'     => $request->nonlinear,
-                'kepegawaian'     => $request->kepegawaian,
-                'bekerja'     => $request->bekerja,
-                'istitusi'     => $request->istitusi,
-                'almtistitusi'     => $request->almtistitusi,
-                'alamat_tempat_bekerja'     => $request->alamat_tempat_bekerja,
-                'province_id'      => $request->province_id,
-                'kelengkapan'     => 'true',
-                'city_id'      => $request->city_id,
-                'password' => bcrypt($request->password)
-            ]);
+        if ($request->filled('password')) {
+            $data['password'] = bcrypt($request->password);
         }
+
+        $biodata->update($data);
 
         //redirect
         return redirect()->route('account.biodatas.index');

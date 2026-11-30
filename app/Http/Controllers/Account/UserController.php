@@ -421,6 +421,34 @@ class UserController extends Controller
     }
 
     /**
+     * Verifikasi massal pendaftar baru: terbitkan nomor anggota untuk semua ID terpilih.
+     */
+    public function verifikasiMassal(Request $request)
+    {
+        $role = auth()->user()->getRoleNames()[0] ?? '';
+        if (!in_array($role, ['admin', 'admin wilayah'])) {
+            abort(403);
+        }
+
+        $request->validate([
+            'ids'   => 'required|array|min:1|max:100',
+            'ids.*' => 'integer',
+        ]);
+
+        $users = User::where('confirm', 'false')->whereIn('id', $request->ids)->orderBy('id')->get();
+
+        foreach ($users as $user) {
+            $user->update([
+                'confirm'    => 'true',
+                'no_anggota' => $user->no_anggota ?: User::generateNextNoAnggota(),
+            ]);
+        }
+
+        return redirect()->route('account.users.verifikasi')
+            ->with('success', $users->count() . ' pendaftar berhasil diverifikasi dan nomor anggota diterbitkan.');
+    }
+
+    /**
      * Nonaktifkan anggota dengan alasan seragam (Permintaan Sendiri, Pelanggaran, Cuti, Nonaktif Iuran, Meninggal Dunia)
      */
     public function deactivate(Request $request, $id)

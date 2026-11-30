@@ -62,7 +62,7 @@ class RegisterController extends Controller
                 'alamat.required' => 'alamat tidak boleh kosong',
                 'filepakta.required' => 'File pakta integritas tidak boleh kosong',
                 'filepakta.mimes' => 'File pakta integritas harus PDF',
-                'filepakta.required' => 'File pakta integritas harus 2mb',
+                'filepakta.max' => 'File pakta integritas maksimal 2MB',
                 'password.required' => 'password tidak boleh kosong',
                 'password.confirmed' => 'password harus sama',
             ]

@@ -31,11 +31,8 @@ class LoginController extends Controller
             ]
         );
 
-        //get email and password from request
-        $credentials = $request->only('no_anggota', 'password');
-
         //attempt to login
-        if (auth()->attempt($credentials)) {
+        if ($this->attemptLogin($request)) {
             $user = auth()->user();
 
             // Check if member is deactivated
@@ -98,8 +95,7 @@ class LoginController extends Controller
 
         //if login fails
         return back()->withErrors([
-            'no_anggota' => 'no anggota anda salah.',
-            'password' => 'password anda salah',
+            'no_anggota' => 'Nomor anggota/email atau password salah. Jika lupa password, gunakan menu Lupa Password (reset memakai NIK 16 digit).',
         ]);
     }
 
@@ -118,11 +114,8 @@ class LoginController extends Controller
             ]
         );
 
-        //get email and password from request
-        $credentials = $request->only('no_anggota', 'password');
-
         //attempt to login
-        if (auth()->attempt($credentials)) {
+        if ($this->attemptLogin($request)) {
             $user = auth()->user();
 
             // Check if member is deactivated
@@ -186,5 +179,25 @@ class LoginController extends Controller
         return back()->withErrors([
             'no_anggota' => 'The provided credentials do not match our records.',
         ]);
+    }
+
+    /**
+     * Login dengan no. anggota ATAU email. Input di-trim agar spasi/enter tersembunyi
+     * (umum saat copy-paste) tidak membuat login gagal.
+     */
+    private function attemptLogin(Request $request): bool
+    {
+        $identifier = trim((string) $request->no_anggota);
+        $password   = (string) $request->password;
+
+        if (auth()->attempt(['no_anggota' => $identifier, 'password' => $password])) {
+            return true;
+        }
+
+        if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            return auth()->attempt(['email' => $identifier, 'password' => $password]);
+        }
+
+        return false;
     }
 }
