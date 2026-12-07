@@ -1,0 +1,1 @@
+import{R as e,H as t}from"./app.b49f0d9f.js";import{L as a}from"./Web.07b087fa.js";import"./Dropdown.e850ad5c.js";import"./index.1797b82d.js";function i(){return e.createElement(e.Fragment,null,e.createElement(t,null,e.createElement("title",null,"IKATWI - Ikatan Terapis Wicara")),e.createElement(a,null))}export{i as default};
