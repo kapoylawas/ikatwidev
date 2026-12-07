@@ -37,7 +37,6 @@ class DashboardController extends Controller
         $politeknikBentaraCitraBangsa = User::where('istitusi', 'POLITEKNIK BENTARA CITRA BANGSA')->count();
         $universitasMuhammadiyahJakarta = User::whereIn('istitusi', [
             'UNIVERSITAS MUHAMMADIYAH JAKARTA',
-            'Akademi Terapi Wicara Yayasan Bina Wicara Jakarta',
             'Universitas Muhammadiyah Jakarta'
         ])->count();
         $poltekesKemenkesSurakarta = User::whereIn('istitusi', [
@@ -55,7 +54,12 @@ class DashboardController extends Controller
             'Stikes Mercubaktijaya Padang',
             'Universitas Mercubaktijaya'
         ])->count();
-        $akademiTerapiWicaraYayasanBinaWicaraJakarta = $universitasMuhammadiyahJakarta;
+        $akademiTerapiWicaraYayasanBinaWicaraJakarta = User::whereIn('istitusi', [
+            'Akademi Terapi Wicara Yayasan Bina Wicara Jakarta',
+            'ATW-YBW',
+            'ATW Jakarta',
+            'ATW JAKARTA',
+        ])->count();
         $stikesMercubaktijayaPadang = $universitasMercubaktijaya;
         $lainLain = User::where(function ($q) {
             $q->where('istitusi', 'Lain-Lain')
@@ -65,6 +69,9 @@ class DashboardController extends Controller
                       'POLITEKNIK BENTARA CITRA BANGSA',
                       'UNIVERSITAS MUHAMMADIYAH JAKARTA',
                       'Akademi Terapi Wicara Yayasan Bina Wicara Jakarta',
+                      'ATW-YBW',
+                      'ATW Jakarta',
+                      'ATW JAKARTA',
                       'Universitas Muhammadiyah Jakarta',
                       'POLTEKKES KEMENKES SURAKARTA',
                       'Poltekes Kemenkes Surakarta',

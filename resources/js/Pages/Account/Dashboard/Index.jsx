@@ -561,22 +561,20 @@ export default function Dashboard() {
     // lulusan univ
     const lulusanUniv = {
         series: [
+            count?.akademiTerapiWicaraYayasanBinaWicaraJakarta || 0,
+            count?.universitasMuhammadiyahJakarta || 0,
             count?.politeknikArutalaJohanaHendarto || 0,
             count?.politeknikBentaraCitraBangsa || 0,
-            count?.universitasMuhammadiyahJakarta || count?.akademiTerapiWicaraYayasanBinaWicaraJakarta || 0,
             count?.poltekesKemenkesSurakarta || 0,
             count?.politeknikAlIslamBandung || 0,
             count?.universitasMercubaktijaya || count?.stikesMercubaktijayaPadang || 0,
             count?.lainLain || 0,
         ],
         options: pieChartOptions([
+            `ATW Jakarta: ${count?.akademiTerapiWicaraYayasanBinaWicaraJakarta || 0}`,
+            `Univ Muhammadiyah Jakarta: ${count?.universitasMuhammadiyahJakarta || 0}`,
             `Politeknik Arutala: ${count?.politeknikArutalaJohanaHendarto || 0}`,
             `Politeknik Bentara Citra Bangsa: ${count?.politeknikBentaraCitraBangsa || 0}`,
-            `Univ Muhammadiyah Jakarta: ${
-                count?.universitasMuhammadiyahJakarta ||
-                count?.akademiTerapiWicaraYayasanBinaWicaraJakarta ||
-                0
-            }`,
             `Poltekkes Kemenkes Surakarta: ${count?.poltekesKemenkesSurakarta || 0}`,
             `Politeknik AL Islam: ${count?.politeknikAlIslamBandung || 0}`,
             `Univ Mercubaktijaya: ${

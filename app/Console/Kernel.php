@@ -15,7 +15,12 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Penonaktifan anggota yang tidak membayar iuran 2024-2026: berlaku mulai 1 Januari 2027.
+        // Hanya berjalan sekali pada tanggal tersebut (rentang tahun dikunci agar tidak ikut tahun 2027).
+        $schedule->command('anggota:nonaktifkan-tunggakan --dari=2024 --sampai=2026 --eksekusi --tanpa-konfirmasi')
+            ->dailyAt('00:05')
+            ->when(fn () => now('Asia/Jakarta')->format('Y-m-d') === '2027-01-01')
+            ->appendOutputTo(storage_path('logs/nonaktifkan-tunggakan.log'));
     }
 
     /**
