@@ -5,7 +5,8 @@ import FormatPrice from "../../../Utils/FormatPrice";
 import StoreCheckout from "./StoreCheckout";
 
 export default function CheckoutIndex() {
-    const { dataCarts, biodata } = usePage().props;
+    const { dataCarts, biodata, flash, errors } = usePage().props;
+    const errorMessage = errors?.checkout || flash?.error;
 
     const dpw = biodata?.province?.id || 1;
     const dpc = biodata?.city?.id || 1;
@@ -35,6 +36,17 @@ export default function CheckoutIndex() {
                             </span>
                         </div>
                     </div>
+
+                    {/* Alert jika layanan pembayaran sedang maintenance / gagal */}
+                    {errorMessage && (
+                        <div className="alert alert-warning border-0 rounded-4 shadow-sm d-flex align-items-center mb-4 p-3" role="alert">
+                            <i className="fa fa-exclamation-triangle fa-lg me-3 text-warning"></i>
+                            <div>
+                                <strong className="d-block">Layanan Pembayaran Sedang Gangguan / Maintenance</strong>
+                                <span className="small">{errorMessage}</span>
+                            </div>
+                        </div>
+                    )}
 
                     <div className="row g-4">
                         {/* Member Information & Payment Methods */}

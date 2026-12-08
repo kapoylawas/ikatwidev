@@ -24,12 +24,13 @@ export default function StoreCheckout({ provinceID, cityID, grandTotal }) {
                         timer: 2000,
                     });
                 },
-                onError: () => {
+                onError: (errs) => {
                     setIsCheckoutLoading(false);
                     Swal.fire({
-                        title: "Gagal Checkout",
-                        text: "Terjadi kesalahan saat memproses pesanan. Silakan coba lagi.",
-                        icon: "error",
+                        title: "Pembayaran Tidak Dapat Diproses",
+                        text: errs?.checkout || "Terjadi kesalahan saat memproses pesanan. Silakan coba lagi.",
+                        icon: "warning",
+                        confirmButtonText: "Mengerti",
                     });
                 },
                 onFinish: () => {

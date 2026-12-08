@@ -1,0 +1,1 @@
+import{R as e,H as t}from"./app.818a841d.js";import{L as n}from"./Account.63602bd3.js";import"./Dropdown.2173d4e6.js";function u(){return e.createElement(e.Fragment,null,e.createElement(t,null,e.createElement("title",null,"Print Pengajuan - IKATWI")),e.createElement(n,null))}export{u as default};

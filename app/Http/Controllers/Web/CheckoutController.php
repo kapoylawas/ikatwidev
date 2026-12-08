@@ -95,9 +95,10 @@ class CheckoutController extends Controller
         $duitkuConfig->setDuitkuLogs(false);
 
 
-        DB::transaction(function () use ($duitkuConfig, $request) {
+        try {
+            DB::transaction(function () use ($duitkuConfig, $request) {
 
-            // Get carts for current user
+                // Get carts for current user
             $userCarts = Cart::with('product')->where('user_id', auth()->user()->id)->get();
             $firstCart = $userCarts->first();
             $cartYears = $userCarts->pluck('tahun')->filter()->unique()->sort()->values()->all();
@@ -205,7 +206,6 @@ class CheckoutController extends Controller
                 'expiryPeriod'      => $expiryPeriod
             );
 
-            try {
                 // createInvoice Request
                 $responseDuitkuPop = \Duitku\Pop::createInvoice($payload, $duitkuConfig);
 
@@ -218,10 +218,21 @@ class CheckoutController extends Controller
 
                 //make response "invoice"
                 $this->response['invoice'] = $transaction->invoice;
-            } catch (Exception $e) {
-                echo $e->getMessage();
-            }
-        });
+            });
+        } catch (\Throwable $e) {
+            \Log::error('Checkout Duitku gagal: ' . $e->getMessage());
+
+            $msg = $e->getMessage();
+            $isMaintenance = stripos($msg, 'maintenance') !== false || stripos($msg, '403') !== false;
+
+            $friendlyMessage = $isMaintenance
+                ? 'Layanan pembayaran (Duitku) sedang dalam pemeliharaan terjadwal (maintenance). Keranjang Anda tetap aman, silakan coba beberapa saat lagi.'
+                : 'Gagal terhubung ke layanan pembayaran. Keranjang Anda tetap aman, silakan coba beberapa saat lagi.';
+
+            return redirect()->back()
+                ->withErrors(['checkout' => $friendlyMessage])
+                ->with('error', $friendlyMessage);
+        }
 
         return redirect()->route('account.transactions.show', $this->response);
     }
